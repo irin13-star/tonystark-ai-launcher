@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>STARK AI: J.A.R.V.I.S. vs F.R.I.D.A.Y. — Полный Арсенал Брони</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифты с поддержкой кириллицы -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       ТЕМА 1: J.A.R.V.I.S. (Лаборатория Малибу / Дворецкий)
+       ============================================================ */
+    :root {
+      --bg-main: #020813;
+      --bg-panel: rgba(5, 19, 38, 0.78);
+      --primary: #00e5ff;
+      --secondary: #0077ff;
+      --accent: #7df9ff;
+      --glow: rgba(0, 229, 255, 0.45);
+      --dim: rgba(0, 229, 255, 0.12);
+      --border: rgba(0, 229, 255, 0.35);
+      --text: #e6fbff;
+      --muted: #78b3c4;
+      --panel-radius: 16px;
+      --clip-shape: none;
+    }
+
+    /* ============================================================
+       ТЕМА 2: F.R.I.D.A.Y. (Тактический / Боевой HUD)
+       ============================================================ */
+    body.mode-friday {
+      --bg-main: #0f0404;
+      --bg-panel: rgba(28, 7, 7, 0.85);
+      --primary: #ff2a2a;
+      --secondary: #ff5722;
+      --accent: #ffdd00;
+      --glow: rgba(255, 42, 42, 0.55);
+      --dim: rgba(255, 42, 42, 0.16);
+      --border: rgba(255, 87, 34, 0.55);
+      --text: #fff0e6;
+      --muted: #c98a7a;
+      --panel-radius: 2px;
+      --clip-shape: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: 'Exo 2', sans-serif;
+      overflow: hidden;
+      transition: background 0.4s ease, color 0.35s ease;
+    }
+
+    body.mode-friday { font-family: 'JetBrains Mono', monospace; }
+
+    .font-orbitron { font-family: 'Orbitron', 'Exo 2', sans-serif; }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Фоновая сетка */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 42%, var(--dim) 0%, transparent 58%),
+        linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 38px 38px, 38px 38px;
+      transition: all 0.4s ease;
+    }
+
+    body.mode-friday .bg-layer {
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(255, 42, 42, 0.14) 0%, transparent 60%),
+        repeating-linear-gradient(0deg, rgba(255, 42, 42, 0.04) 0px, rgba(255, 42, 42, 0.04) 1px, transparent 1px, transparent 4px),
+        linear-gradient(to right, rgba(255, 170, 0, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 170, 0, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 4px, 32px 32px, 32px 32px;
+    }
+
+    .scanline {
+      position: fixed;
+      left: 0;
+      top: -15%;
+      width: 100%;
+      height: 10%;
+      background: linear-gradient(to bottom, transparent, var(--glow), transparent);
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 2;
+      animation: scanDown 7s linear infinite;
+    }
+    body.mode-friday .scanline { opacity: 0.28; animation-duration: 3.2s; }
+    @keyframes scanDown {
+      0% { transform: translateY(-10vh); }
+      100% { transform: translateY(115vh); }
+    }
+
+    .hud-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--panel-radius);
+      clip-path: var(--clip-shape);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.55), inset 0 0 18px var(--dim);
+      transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease, border-radius 0.35s ease;
+    }
+
+    .glow-text { color: var(--primary); text-shadow: 0 0 12px var(--glow); }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .tab-view {
+      display: none;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px 16px;
+      animation: fadeTab 0.25s ease;
+    }
+    .tab-view.active { display: flex; flex-direction: column; }
+    @keyframes fadeTab {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .hud-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.25); }
+    .hud-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+    /* Анимации ядра */
+    .spin-cw  { animation: spinCW 22s linear infinite; transform-origin: center; }
+    .spin-ccw { animation: spinCCW 14s linear infinite; transform-origin: center; }
+    .spin-fast { animation: spinCW 6s linear infinite; transform-origin: center; }
+    .radar-sweep { animation: spinCW 3.4s linear infinite; transform-origin: center; }
+    @keyframes spinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .core-breathe { transform-origin: center; animation: breathe 2.4s ease-in-out infinite alternate; }
+    @keyframes breathe {
+      from { transform: scale(0.95); opacity: 0.85; }
+      to { transform: scale(1.06); opacity: 1; }
+    }
+
+    .ai-stage.listening .spin-cw, .ai-stage.listening .radar-sweep { animation-duration: 1.5s; }
+    .ai-stage.listening .core-breathe { animation-duration: 0.45s; }
+    .ai-stage.speaking .core-breathe { animation: speakPulse 0.3s ease-in-out infinite alternate; }
+    @keyframes speakPulse {
+      from { transform: scale(0.94); filter: drop-shadow(0 0 12px var(--primary)); }
+      to { transform: scale(1.13); filter: drop-shadow(0 0 28px var(--primary)); }
+    }
+
+    #jarvis-core { display: block; }
+    #friday-reticle { display: none; }
+    body.mode-friday #jarvis-core { display: none; }
+    body.mode-friday #friday-reticle { display: block; }
+
+    /* Оверлей перезагрузки / глитча */
+    #reboot-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(2, 6, 14, 0.96);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #reboot-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: all;
+      animation: glitchFlash 0.18s steps(2) 3;
+    }
+    #reboot-overlay.to-friday { background: rgba(22, 3, 3, 0.96); color: #ff2a2a; }
+    #reboot-overlay.to-jarvis { background: rgba(2, 10, 22, 0.96); color: #00e5ff; }
+    @keyframes glitchFlash {
+      0% { transform: translate(0, 0); }
+      33% { transform: translate(-4px, 2px); filter: contrast(1.4); }
+      66% { transform: translate(4px, -2px); filter: brightness(1.3); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .cmd-chip {
+      background: var(--dim);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--panel-radius);
+      clip-path: var(--clip-shape);
+      transition: all 0.2s ease;
+    }
+    .cmd-chip:hover, .cmd-chip:active, .cmd-chip.active {
+      background: var(--primary);
+      color: #090505;
+      box-shadow: 0 0 14px var(--glow);
+      font-weight: 700;
+    }
+
+    .suit-card {
+      background: rgba(3, 10, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--panel-radius);
+      clip-path: var(--clip-shape);
+      transition: all 0.22s ease;
+    }
+    body.mode-friday .suit-card { background: rgba(24, 6, 6, 0.76); }
+    .suit-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .suit-card.active-suit {
+      border-color: var(--primary);
+      background: var(--dim);
+      box-shadow: 0 0 18px var(--glow), inset 0 0 12px var(--dim);
+    }
+
+    .mic-recording {
+      background: #ff2a2a !important;
+      color: #fff !important;
+      border-color: #ffaa00 !important;
+      box-shadow: 0 0 22px rgba(255, 42, 42, 0.85) !important;
+      animation: recPulse 0.7s infinite alternate;
+    }
+    @keyframes recPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+
+    .nav-btn { color: var(--muted); transition: all 0.2s ease; }
+    .nav-btn.active {
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--glow);
+      background: var(--dim);
+    }
+
+    body.party-mode .bg-layer { animation: partyHue 1.1s linear infinite alternate; }
+    @keyframes partyHue {
+      from { filter: hue-rotate(0deg) brightness(1); }
+      to { filter: hue-rotate(55deg) brightness(1.2); }
+    }
+
+    /* ===== Диалог выбора (как в Android) ===== */
+    #pick-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:20px}
+    #pick-overlay.open{display:flex}
+    .pick-sheet{width:100%;max-width:380px;background:#241c1b;color:#f3e9e7;border-radius:28px;padding:26px 22px 18px;box-shadow:0 10px 40px #000;font-family:'Exo 2',sans-serif}
+    .pick-title{text-align:center;font-size:19px;font-weight:700;line-height:1.5;margin:10px 0 18px}
+    .pick-icon{width:52px;height:52px;margin:0 auto;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
+    .pick-row{display:flex;align-items:center;gap:14px;padding:12px 4px;cursor:pointer}
+    .pick-row .ic{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#3a2f2d;flex-shrink:0}
+    .pick-row .tx{flex:1;font-weight:600;font-size:16px}.pick-row .tx small{display:block;font-weight:400;opacity:.7;font-size:13px}
+    .pick-row .rd{width:26px;height:26px;border-radius:50%;border:2px solid #d9c9c5;flex-shrink:0;position:relative}
+    .pick-row.sel .rd::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#ffd9d2}
+    .pick-row.sel .rd{border-color:#ffd9d2}
+    .pick-actions{display:flex;justify-content:flex-end;gap:26px;padding:16px 8px 4px;font-weight:700;font-size:15px}
+    .pick-actions button{background:none;border:0;color:#ffd9d2;font:inherit;padding:6px}
+    .pick-actions button:disabled{opacity:.4}
+    .app-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--border);background:var(--dim);border-radius:var(--panel-radius);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text)}
+    .app-tile .e{font-size:26px}
+    .app-tile:active{background:var(--glow)}
+  </style>
+</head>
+<body class="antialiased select-none">
+  <div class="bg-layer"></div>
+  <div class="scanline"></div>
+
+  <!-- Оверлей драматичного переключения ядра -->
+  <div id="reboot-overlay">
+    <div class="font-orbitron text-lg sm:text-2xl font-bold tracking-[0.22em] mb-3 text-center px-4" id="reboot-title">
+      ПЕРЕКЛЮЧЕНИЕ ЯДРА...
+    </div>
+    <div class="font-mono-tech text-xs sm:text-sm opacity-85 mb-5 text-center px-4" id="reboot-subtitle">
+      ВЫГРУЗКА ПРОФИЛЯ...
+    </div>
+    <div class="w-64 sm:w-80 h-2 bg-black/70 border border-current overflow-hidden">
+      <div id="reboot-bar" class="h-full bg-current w-0 transition-all duration-300"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ВЕРХНИЙ ХЕДЕР -->
+    <header class="px-3 pt-2.5 pb-1.5 shrink-0">
+      <div class="hud-panel px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full animate-pulse shrink-0" style="background: var(--primary); box-shadow: 0 0 10px var(--primary);"></span>
+            <h1 id="header-title" class="font-orbitron text-sm sm:text-lg font-bold tracking-[0.14em] glow-text truncate">
+              J.A.R.V.I.S.
+            </h1>
+          </div>
+          <p id="header-sub" class="font-mono-tech text-[10px] sm:text-xs truncate" style="color: var(--muted);">
+            ЛАБОРАТОРИЯ МАЛИБУ // ОНЛАЙН
+          </p>
+        </div>
+
+        <button id="mode-switch-btn" class="px-3 py-2 text-[11px] sm:text-xs font-orbitron font-bold tracking-wider border transition shrink-0 flex items-center gap-1.5"
+          style="border-color: var(--primary); background: var(--dim); color: var(--primary); border-radius: var(--panel-radius); clip-path: var(--clip-shape);">
+          <span id="switch-icon">⚔️</span>
+          <span id="switch-label">К F.R.I.D.A.Y.</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         ВКЛАДКА 1: ГЛАВНЫЙ ЭКРАН (РЕАКТОР / РАДАР + АКТИВНАЯ БРОНЯ)
+         ============================================================ -->
+    <main id="tab-core" class="tab-view active hud-scroll gap-2.5">
+      <!-- Виджет активного костюма прямо на главном экране -->
+      <div class="hud-panel p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="active-suit-icon" class="w-12 h-12 shrink-0 flex items-center justify-center bg-black/40 border p-1.5"
+            style="border-color: var(--border); border-radius: var(--panel-radius);"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono-tech text-[9px] px-1.5 py-0.5 uppercase font-bold"
+                style="background: var(--primary); color: #080404;" id="active-suit-badge">MARK III</span>
+              <span class="font-mono-tech text-[10px]" style="color: var(--muted);" id="active-suit-reactor">Реактор: Круглый</span>
+            </div>
+            <div id="active-suit-name" class="font-orbitron text-xs sm:text-sm font-bold glow-text truncate mt-0.5">
+              Классическая броня
+            </div>
+            <div id="active-suit-weapon" class="font-mono-tech text-[10px] truncate opacity-85">
+              Репульсоры, унилуч, плечевые ракеты
+            </div>
+          </div>
+        </div>
+        <button id="open-arsenal-btn" class="cmd-chip px-2.5 py-2 text-[10px] sm:text-xs font-mono-tech shrink-0">
+          Сменить
+        </button>
+      </div>
+
+      <!-- Центральная сцена -->
+      <div class="hud-panel p-3.5 flex flex-col items-center justify-center relative">
+        <div class="w-full flex items-center justify-between text-[10px] font-mono-tech mb-1" style="color: var(--muted);">
+          <span id="stage-left-tag">ПРОФИЛЬ: ДВОРЕЦКИЙ</span>
+          <span id="ai-status-text" class="glow-text font-semibold">ОЖИДАНИЕ</span>
+        </div>
+
+        <div id="ai-stage" class="ai-stage relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center cursor-pointer" title="Нажмите для голосового ввода">
+          <!-- J.A.R.V.I.S. — Плавный Дуговой Реактор -->
+          <svg id="jarvis-core" viewBox="0 0 300 300" class="w-full h-full drop-shadow-[0_0_24px_rgba(0,229,255,0.45)]">
+            <g class="spin-cw">
+              <circle cx="150" cy="150" r="134" fill="none" stroke="#00e5ff" stroke-width="2" stroke-dasharray="16 10 4 10" opacity="0.65"/>
+              <circle cx="150" cy="150" r="122" fill="none" stroke="#0077ff" stroke-width="1.5" opacity="0.5"/>
+            </g>
+            <g class="spin-ccw">
+              <circle cx="150" cy="150" r="98" fill="none" stroke="#00e5ff" stroke-width="6" stroke-dasharray="30 22" opacity="0.85"/>
+              <circle cx="150" cy="150" r="82" fill="none" stroke="#7df9ff" stroke-width="1.5" stroke-dasharray="8 8" opacity="0.7"/>
+            </g>
+            <g class="spin-fast">
+              <circle cx="150" cy="150" r="64" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-dasharray="12 10" opacity="0.9"/>
+            </g>
+            <g class="core-breathe">
+              <circle cx="150" cy="150" r="44" fill="rgba(0,229,255,0.16)" stroke="#00e5ff" stroke-width="2"/>
+              <circle cx="150" cy="150" r="26" fill="#00e5ff" opacity="0.9"/>
+              <circle cx="150" cy="150" r="14" fill="#ffffff" opacity="0.95"/>
+            </g>
+          </svg>
+
+          <!-- F.R.I.D.A.Y. — Тактический Прицел / Радар -->
+          <svg id="friday-reticle" viewBox="0 0 300 300" class="w-full h-full drop-shadow-[0_0_24px_rgba(255,42,42,0.55)]">
+            <path d="M35 85 L35 35 L85 35 M215 35 L265 35 L265 85 M265 215 L265 265 L215 265 M85 265 L35 265 L35 215"
+              fill="none" stroke="#ff2a2a" stroke-width="4" />
+            <circle cx="150" cy="150" r="108" fill="rgba(255,42,42,0.06)" stroke="#ff5722" stroke-width="1.5" stroke-dasharray="8 6" opacity="0.8"/>
+            <circle cx="150" cy="150" r="70" fill="none" stroke="#ff2a2a" stroke-width="1.5" opacity="0.7"/>
+            <line x1="150" y1="20" x2="150" y2="280" stroke="#ff2a2a" stroke-width="1" opacity="0.5"/>
+            <line x1="20" y1="150" x2="280" y2="150" stroke="#ff2a2a" stroke-width="1" opacity="0.5"/>
+            <g class="radar-sweep">
+              <path d="M150 150 L150 42 A108 108 0 0 1 236 86 Z" fill="rgba(255,42,42,0.28)"/>
+              <line x1="150" y1="150" x2="150" y2="42" stroke="#ffdd00" stroke-width="2.5"/>
+            </g>
+            <g class="core-breathe">
+              <polygon points="150,122 178,150 150,178 122,150" fill="rgba(255,42,42,0.22)" stroke="#ffdd00" stroke-width="2.5"/>
+              <circle cx="150" cy="150" r="7" fill="#ff2a2a"/>
+            </g>
+          </svg>
+        </div>
+
+        <div id="stage-readout" class="font-mono-tech text-[10px] sm:text-[11px] text-center mt-1" style="color: var(--muted);">
+          Нажмите на реактор для голосового обращения
+        </div>
+      </div>
+
+      <!-- Сообщение от ИИ -->
+      <div class="hud-panel p-3">
+        <div class="flex items-center justify-between text-[10px] font-mono-tech mb-1" style="color: var(--muted);">
+          <span id="last-reply-author" class="glow-text font-semibold">J.A.R.V.I.S.</span>
+          <span id="hud-clock">00:00:00</span>
+        </div>
+        <p id="last-reply-text" class="text-xs sm:text-sm leading-relaxed"></p>
+      </div>
+
+      <!-- Быстрые команды -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="quick-commands-grid"></div>
+
+      <!-- Поле ввода + Микрофон -->
+      <form id="cmd-form" class="mt-auto flex items-center gap-2 pt-1">
+        <button type="button" id="mic-btn" class="p-3 border shrink-0 transition"
+          style="border-color: var(--border); background: var(--dim); color: var(--primary); border-radius: var(--panel-radius); clip-path: var(--clip-shape);"
+          title="Голосовой ввод (ru-RU)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+          </svg>
+        </button>
+        <input id="cmd-input" type="text" autocomplete="off" placeholder="Команда (напр. Активируй Mark I)..."
+          class="w-full px-3.5 py-3 bg-black/50 border font-mono-tech text-xs sm:text-sm outline-none"
+          style="border-color: var(--border); color: var(--text); border-radius: var(--panel-radius); clip-path: var(--clip-shape);" />
+        <button type="submit" class="px-4 py-3 font-orbitron text-xs font-bold shrink-0 transition"
+          style="background: var(--primary); color: #090404; border-radius: var(--panel-radius); clip-path: var(--clip-shape);">
+          OK
+        </button>
+      </form>
+    </main>
+
+    <!-- ============================================================
+         ВКЛАДКА 2: БРОНЯ / ПОЛНЫЙ АРСЕНАЛ КОСТЮМОВ
+         ============================================================ -->
+    <section id="tab-arsenal" class="tab-view hud-scroll gap-2.5">
+      <div class="hud-panel p-3 shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="font-orbitron text-xs sm:text-sm tracking-widest glow-text">АРСЕНАЛ STARK INDUSTRIES</h2>
+            <p class="font-mono-tech text-[10px]" style="color: var(--muted);" id="arsenal-count">Загрузка базы брони...</p>
+          </div>
+          <span class="font-mono-tech text-[10px] px-2 py-0.5 border" style="border-color: var(--border); color: var(--primary);">ДОСТУПНО</span>
+        </div>
+
+        <!-- Фильтры по категориям -->
+        <div class="flex items-center gap-1.5 overflow-x-auto hud-scroll pb-1" id="category-filters">
+          <button class="cmd-chip active px-2.5 py-1.5 text-[10px] sm:text-xs font-mono-tech whitespace-nowrap" data-cat="all">Все</button>
+          <button class="cmd-chip px-2.5 py-1.5 text-[10px] sm:text-xs font-mono-tech whitespace-nowrap" data-cat="classic">Классика / Сага</button>
+          <button class="cmd-chip px-2.5 py-1.5 text-[10px] sm:text-xs font-mono-tech whitespace-nowrap" data-cat="legion">Железный легион</button>
+          <button class="cmd-chip px-2.5 py-1.5 text-[10px] sm:text-xs font-mono-tech whitespace-nowrap" data-cat="special">Халкбастер / Особые</button>
+          <button class="cmd-chip px-2.5 py-1.5 text-[10px] sm:text-xs font-mono-tech whitespace-nowrap" data-cat="spider">Человек-паук</button>
+        </div>
+      </div>
+
+      <!-- Сетка карточек костюмов -->
+      <div id="suits-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pb-2"></div>
+    </section>
+
+    <!-- ============================================================
+         ВКЛАДКА 3: ТЕРМИНАЛ (ГОЛОС / ЧАТ ЛОГ)
+         ============================================================ -->
+    <section id="tab-apps" class="tab-view hud-scroll gap-2.5">
+      <div class="hud-panel p-3 shrink-0">
+        <h2 class="font-orbitron text-xs sm:text-sm tracking-widest glow-text mb-2">ПРИЛОЖЕНИЯ</h2>
+        <input id="app-search" type="text" autocomplete="off" placeholder="Поиск приложения..."
+          class="w-full px-3.5 py-2.5 bg-black/50 border font-mono-tech text-xs outline-none"
+          style="border-color: var(--border); color: var(--text); border-radius: var(--panel-radius);" />
+        <p class="font-mono-tech text-[10px] mt-2" style="color: var(--muted);">Нажми — откроется. Удержи — сбросить выбор по умолчанию / удалить своё. Голосом: «открой ютуб».</p>
+      </div>
+      <div id="apps-grid" class="grid grid-cols-4 gap-2"></div>
+      <div class="hud-panel p-3 space-y-2 shrink-0">
+        <div class="font-mono-tech text-xs font-semibold">ДОБАВИТЬ СВОЁ ПРИЛОЖЕНИЕ</div>
+        <input id="new-app-name" placeholder="Название (напр. Сбербанк)" class="w-full px-3 py-2 bg-black/50 border font-mono-tech text-xs outline-none" style="border-color: var(--border); color: var(--text);" />
+        <input id="new-app-pkg" placeholder="Пакет (напр. ru.sberbankmobile)" class="w-full px-3 py-2 bg-black/50 border font-mono-tech text-xs outline-none" style="border-color: var(--border); color: var(--text);" />
+        <button id="new-app-add" class="w-full py-2 font-orbitron text-xs font-bold" style="background: var(--primary); color: #090404;">ДОБАВИТЬ</button>
+      </div>
+    </section>
+
+
+    <section id="tab-terminal" class="tab-view hud-scroll gap-3">
+      <div class="hud-panel p-3.5 flex-1 flex flex-col min-h-0">
+        <div class="flex items-center justify-between border-b pb-2 mb-3 shrink-0" style="border-color: var(--border);">
+          <h2 class="font-orbitron text-xs tracking-widest glow-text">ТЕРМИНАЛ КОМАНД</h2>
+          <button id="clear-logs-btn" class="text-[11px] font-mono-tech px-2.5 py-1 border hover:bg-white/10 transition"
+            style="border-color: var(--border); color: var(--muted);">
+            ОЧИСТИТЬ
+          </button>
+        </div>
+        <div id="terminal-log" class="hud-scroll flex-1 overflow-y-auto space-y-2.5 pr-1 font-mono-tech text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ВКЛАДКА 4: НАСТРОЙКИ
+         ============================================================ -->
+    <section id="tab-settings" class="tab-view hud-scroll gap-3">
+      <div class="hud-panel p-4 space-y-4">
+        <h2 class="font-orbitron text-xs sm:text-sm tracking-widest glow-text border-b pb-2" style="border-color: var(--border);">
+          ПАРАМЕТРЫ СИСТЕМЫ
+        </h2>
+
+        <div>
+          <label for="callsign-input" class="block font-mono-tech text-xs mb-1.5" style="color: var(--muted);">
+            ПОЗЫВНОЙ / ОБРАЩЕНИЕ (по умолчанию: сэр / Босс)
+          </label>
+          <input id="callsign-input" type="text" placeholder="Например: Тони"
+            class="w-full px-3.5 py-2.5 bg-black/50 border font-mono-tech text-sm outline-none"
+            style="border-color: var(--border); color: var(--text); border-radius: var(--panel-radius);" />
+        </div>
+
+        <div class="flex items-center justify-between p-3 bg-black/35 border border-white/10">
+          <div>
+            <div class="font-mono-tech text-xs font-semibold">ГОЛОСОВОЙ СИНТЕЗ (TTS)</div>
+            <div class="font-mono-tech text-[10px]" style="color: var(--muted);">Разный тембр и скорость речи для J.A.R.V.I.S. и F.R.I.D.A.Y.</div>
+          </div>
+          <button id="voice-toggle-btn" class="px-3.5 py-1.5 font-mono-tech text-xs font-bold border"
+            style="border-color: var(--primary); background: var(--dim); color: var(--primary);">
+            ВКЛ
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between p-3 bg-black/35 border border-white/10">
+          <div>
+            <div class="font-mono-tech text-xs font-semibold">АКТИВНОЕ ЯДРО ИИ</div>
+            <div class="font-mono-tech text-[10px]" style="color: var(--muted);" id="settings-mode-desc">Текущее: J.A.R.V.I.S.</div>
+          </div>
+          <button id="settings-switch-btn" class="px-3.5 py-1.5 font-mono-tech text-xs font-bold border"
+            style="border-color: var(--primary); background: var(--primary); color: #090404;">
+            ПЕРЕКЛЮЧИТЬ
+          </button>
+        </div>
+
+        <button id="settings-clear-btn" class="w-full py-2.5 font-mono-tech text-xs border transition hover:bg-white/10"
+          style="border-color: var(--border); color: var(--muted);">
+          ОЧИСТИТЬ ИСТОРИЮ КОМАНД
+        </button>
+      </div>
+    </section>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+    <nav class="px-3 pb-2.5 pt-1 shrink-0">
+      <div class="hud-panel grid grid-cols-5 p-1 gap-1 font-mono-tech text-[10px] sm:text-[11px]">
+        <button class="nav-btn active py-2 flex flex-col items-center gap-0.5" data-tab="tab-core" style="border-radius: var(--panel-radius);">
+          <span>◎</span>
+          <span>Главный</span>
+        </button>
+        <button class="nav-btn py-2 flex flex-col items-center gap-0.5" data-tab="tab-arsenal" style="border-radius: var(--panel-radius);">
+          <span>🛡</span>
+          <span>Броня</span>
+        </button>
+        <button class="nav-btn py-2 flex flex-col items-center gap-0.5" data-tab="tab-apps" style="border-radius: var(--panel-radius);">
+          <span>▦</span>
+          <span>Приложения</span>
+        </button>
+        <button class="nav-btn py-2 flex flex-col items-center gap-0.5" data-tab="tab-terminal" style="border-radius: var(--panel-radius);">
+          <span>⌘</span>
+          <span>Терминал</span>
+        </button>
+        <button class="nav-btn py-2 flex flex-col items-center gap-0.5" data-tab="tab-settings" style="border-radius: var(--panel-radius);">
+          <span>⚙</span>
+          <span>Настройки</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="pick-overlay"><div class="pick-sheet">
+    <div class="pick-icon" id="pick-icon">🛡</div>
+    <div class="pick-title" id="pick-title"></div>
+    <div id="pick-list"></div>
+    <div class="pick-actions"><button id="pick-cancel">Отмена</button><button id="pick-ok" disabled>По умолчанию</button></div>
+  </div></div>
+
+  <script>
+    /* ============================================================
+       SVG-СИЛУЭТЫ / ИКОНКИ ДЛЯ РАЗНЫХ ТИПОВ БРОНИ
+       ============================================================ */
+    function getSuitSvg(iconType) {
+      const c = 'var(--primary)';
+      if (iconType === 'cave') {
+        // Mark I — тяжёлая пещерная маска с прорезями
+        return `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M16 14 L48 14 L52 46 L42 54 L22 54 L12 46 Z" fill="rgba(160,160,160,0.2)" stroke="#b0b8c1" stroke-width="3"/>
+          <rect x="20" y="26" width="9" height="4" fill="${c}"/>
+          <rect x="35" y="26" width="9" height="4" fill="${c}"/>
+          <line x1="32" y1="14" x2="32" y2="54" stroke="#6c757d" stroke-width="2" stroke-dasharray="3 3"/>
+        </svg>`;
+      }
+      if (iconType === 'nano') {
+        // Нанотехнологический — обтекаемый шлем + треугольный реактор
+        return `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M18 12 Q32 4 46 12 L50 38 L38 56 L26 56 L14 38 Z" fill="var(--dim)" stroke="${c}" stroke-width="2.5"/>
+          <path d="M21 28 L30 30 L21 31 Z M43 28 L34 30 L43 31 Z" fill="#fff"/>
+          <polygon points="32,48 26,39 38,39" fill="${c}" opacity="0.9"/>
+        </svg>`;
+      }
+      if (iconType === 'hulkbuster') {
+        // Халкбастер — массивная куполообразная броня
+        return `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <path d="M8 24 Q32 2 56 24 L54 50 L40 58 L24 58 L10 50 Z" fill="rgba(255,87,34,0.22)" stroke="#ffaa00" stroke-width="3"/>
+          <path d="M18 30 L28 33 L18 35 Z M46 30 L36 33 L46 35 Z" fill="#00e5ff"/>
+          <circle cx="32" cy="46" r="6" fill="#00e5ff" stroke="#fff" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (iconType === 'spider') {
+        // Человек-паук — выразительные линзы + паутина / лапы
+        return `<svg viewBox="0 0 64 64" class="w-full h-full">
+          <ellipse cx="32" cy="32" rx="20" ry="24" fill="rgba(255,42,42,0.2)" stroke="#ff2a2a" stroke-width="2.5"/>
+          <path d="M16 25 Q26 28 29 36 Q18 38 16 25 Z" fill="#fff" stroke="#111" stroke-width="2"/>
+          <path d="M48 25 Q38 28 35 36 Q46 38 48 25 Z" fill="#fff" stroke="#111" stroke-width="2"/>
+          <path d="M12 16 L4 8 M52 16 L60 8 M12 46 L4 54 M52 46 L60 54" stroke="#ffdd00" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      // Классический шлем / реактор
+      return `<svg viewBox="0 0 64 64" class="w-full h-full">
+        <path d="M18 12 L46 12 L50 38 L40 54 L24 54 L14 38 Z" fill="var(--dim)" stroke="${c}" stroke-width="2.5"/>
+        <rect x="20" y="27" width="9" height="4" rx="1" fill="#fff"/>
+        <rect x="35" y="27" width="9" height="4" rx="1" fill="#fff"/>
+        <circle cx="32" cy="43" r="4.5" fill="${c}"/>
+      </svg>`;
+    }
+
+    /* ============================================================
+       ПОЛНАЯ БАЗА КОСТЮМОВ STARK INDUSTRIES
+       ============================================================ */
+    const SUITS_DB = [
+      // --- КЛАССИКА / САГА ---
+      {
+        id: 'mark1', code: 'MARK I', name: 'Пещерный прототип', category: 'classic', icon: 'cave',
+        reactor: '1-й дуговой (палладий)', material: 'Кустарная сталь и металлолом',
+        weapons: 'Огнемёты, 1 неуправляемая ракета',
+        jarvisComment: 'Собран вами в пещере вместе с Хо Йинсеном, сэр. Грубо, но гениально — начало всего.',
+        fridayComment: 'Музейный раритет, Босс. Огнемёты рабочие, но защита от современных ракет — нулевая.'
+      },
+      {
+        id: 'mark2', code: 'MARK II', name: 'Серебряный прототип', category: 'classic', icon: 'classic',
+        reactor: '2-й дуговой (палладий)', material: 'Хромированный титан',
+        weapons: 'Репульсоры (тестовые стабилизаторы)',
+        jarvisComment: 'Элегантный серебряный корпус, сэр. Напоминаю: на большой высоте возникает проблема обледенения.',
+        fridayComment: 'Красиво блестит, Босс, но в стратосфере замёрзнет. Для боя лучше взять что-то свежее.'
+      },
+      {
+        id: 'mark3', code: 'MARK III', name: 'Классическая броня', category: 'classic', icon: 'classic',
+        reactor: 'Круглый дуговой (палладий)', material: 'Сплав золота и титана',
+        weapons: 'Репульсоры, унилуч, плечевые микро-пули',
+        jarvisComment: 'Проблема обледенения решена благодаря золотисто-титановому сплаву. Классика, сэр.',
+        fridayComment: 'Первый боевой Mark! Надёжный, как автомат, хотя энергоячейки уже устарели.'
+      },
+      {
+        id: 'mark4', code: 'MARK IV', name: 'Оптимизированный стандарт', category: 'classic', icon: 'classic',
+        reactor: 'Круглый дуговой (палладий)', material: 'Сплав золота и титана',
+        weapons: 'Усиленные репульсоры, система фильтрации',
+        jarvisComment: 'Улучшенная эргономика и оптимизация систем жизнеобеспечения по сравнению с Mark III.',
+        fridayComment: 'Хорошая машина для парадов, Босс. Для серьёзной драки маловат боекомплект.'
+      },
+      {
+        id: 'mark5', code: 'MARK V', name: 'Костюм-чемоданчик', category: 'classic', icon: 'classic',
+        reactor: 'Компактный дуговой', material: 'Облегчённые складные пластины',
+        weapons: 'Репульсоры, быстрый сброс',
+        jarvisComment: 'Складная портативная броня для экстренного облачения. Идеально помещается в кейс, сэр.',
+        fridayComment: 'Броня тонковата, Босс, зато можно таскать с собой куда угодно!'
+      },
+      {
+        id: 'mark6', code: 'MARK VI', name: 'Новый элемент', category: 'classic', icon: 'nano',
+        reactor: 'Треугольный (новый элемент)', material: 'Усиленный титано-золотой сплав',
+        weapons: 'Одноразовый режущий лазер, ракеты',
+        jarvisComment: 'Треугольный реактор полностью исключил токсичность палладия. Отличная мощность, сэр.',
+        fridayComment: 'Люблю этот лазер на запястье, Босс! Режет бронетехнику пополам.'
+      },
+      {
+        id: 'mark7', code: 'MARK VII', name: 'Броня с браслетов', category: 'classic', icon: 'classic',
+        reactor: 'Усиленный круглый реактор', material: 'Сплав с серебряными вставками',
+        weapons: 'Мини-ракеты, лазеры, автономный прилёт',
+        jarvisComment: 'Активация по лазерным браслетам. Отлично проявил себя при обороне Нью-Йорка, сэр.',
+        fridayComment: 'Тяжёлый боекомплект! Готов к бою против целой армии Читаури.'
+      },
+      {
+        id: 'mark42', code: 'MARK XLII', name: 'Блудный сын', category: 'classic', icon: 'classic',
+        reactor: 'Модульный реактор', material: 'Автономные золотые сегменты',
+        weapons: 'Репульсоры, раздельное наведение частей',
+        jarvisComment: 'Автономные летящие модули синхронизированы, сэр. Постарайтесь не ломать его при посадке.',
+        fridayComment: 'Сырой прототип, Босс! Части до сих пор могут прилететь не туда.'
+      },
+      {
+        id: 'mark43', code: 'MARK XLIII', name: 'Эра Альтрона', category: 'classic', icon: 'classic',
+        reactor: 'Усовершенствованный круглый', material: 'Сплав с автономным ИИ-режимом',
+        weapons: 'Репульсоры, унилуч, тепловые ракеты',
+        jarvisComment: 'Прекрасная доработка Mark XLII. Системы защиты и автопилот работают безупречно.',
+        fridayComment: 'Отличная рабочая лошадка! До сих пор помню, как вы разносили в нём базу Гидры.'
+      },
+      {
+        id: 'mark45', code: 'MARK XLV', name: 'Финал Заковии', category: 'classic', icon: 'classic',
+        reactor: 'Гексагональный реактор', material: 'Обтекаемый композитный сплав',
+        weapons: 'Сфокусированный унилуч, репульсоры',
+        jarvisComment: 'Аэродинамика впечатляет, сэр. Я рад, что F.R.I.D.A.Y. достойно подменила меня в бою.',
+        fridayComment: 'Мой первый боевой выход, Босс! В этом костюме мы спасли мир от Альтрона.'
+      },
+      {
+        id: 'mark46', code: 'MARK XLVI', name: 'Гражданская война', category: 'classic', icon: 'classic',
+        reactor: 'Микро-реактор с подсветкой', material: 'Усиленная сегментная броня',
+        weapons: 'Блокировка ударов, тактический анализ боя',
+        jarvisComment: 'Изящный дизайн и впечатляющее количество микро-индикаторов, сэр.',
+        fridayComment: 'Босс, система анализа рукопашного боя загружена. Кэп больше не пройдёт!'
+      },
+      {
+        id: 'mark47', code: 'MARK XLVII', name: 'Дистанционный', category: 'classic', icon: 'classic',
+        reactor: 'Высокоэнергетический реактор', material: 'Красно-серебристый сплав',
+        weapons: 'Удалённое пилотирование, ремонтные дроны',
+        jarvisComment: 'Функция полного дистанционного управления позволяет вам оставаться в безопасности, сэр.',
+        fridayComment: 'Очень удобно, Босс! Можно спасать паромы в Нью-Йорке, не вылезая из-за стола.'
+      },
+      {
+        id: 'mark50', code: 'MARK L', name: 'Нано-броня (Война бесконечности)', category: 'classic', icon: 'nano',
+        reactor: 'Нано-блок на груди (RT)', material: 'Программируемые наночастицы',
+        weapons: 'Нано-щиты, молоты, лезвия, крылья',
+        jarvisComment: 'Невероятный технологический скачок, сэр. Мгновенная трансформация материи.',
+        fridayComment: 'Чистая мощь, Босс! Наночастицы формируют любое оружие за доли секунды.'
+      },
+      {
+        id: 'mark85', code: 'MARK LXXXV', name: 'Финальная нано-броня', category: 'classic', icon: 'nano',
+        reactor: 'Усиленный нано-реактор', material: 'Наночастицы последнего поколения',
+        weapons: 'Энергощиты, фокусировка молний, Канал Камней',
+        jarvisComment: 'Вершина вашего инженерного гения, сэр. Этот костюм способен выдержать мощь Бесконечности.',
+        fridayComment: 'Абсолютный максимум, Босс! Все системы Mark LXXXV в боевой готовности. Погнали!'
+      },
+
+      // --- ЖЕЛЕЗНЫЙ ЛЕГИОН (MARK VIII–XLI) ---
+      {
+        id: 'mark15', code: 'MARK XV', name: 'Sneaky (Стелс)', category: 'legion', icon: 'classic',
+        reactor: 'Затемнённый дуговой', material: 'Хромо-полимерное покрытие',
+        weapons: 'Поглощение радарных и световых волн',
+        jarvisComment: 'Костюм скрытного проникновения, сэр. Практически невидим для радаров.',
+        fridayComment: 'Идеально для тихой зачистки, Босс. Никто даже не пикнет.'
+      },
+      {
+        id: 'mark16', code: 'MARK XVI', name: 'Nightclub', category: 'legion', icon: 'classic',
+        reactor: 'Малошумный реактор', material: 'Чёрное стелс-покрытие',
+        weapons: 'Репульсоры (без тяжёлого оружия)',
+        jarvisComment: 'Спроектирован для максимальной незаметности ночью, сэр.',
+        fridayComment: 'Без ракет, зато хрен кто найдёт на радаре!'
+      },
+      {
+        id: 'mark17', code: 'MARK XVII', name: 'Heartbreaker', category: 'legion', icon: 'classic',
+        reactor: 'Широколучевой RT', material: 'Тяжёлые нагрудные пластины',
+        weapons: 'Сверхмощный расширенный унилуч',
+        jarvisComment: 'Артиллерийский костюм с усиленным грудным излучателем, сэр.',
+        fridayComment: 'Вот это пушка, Босс! Унилуч снесёт полквартала.'
+      },
+      {
+        id: 'mark20', code: 'MARK XX', name: 'Python', category: 'legion', icon: 'classic',
+        reactor: 'Экономичный длительный RT', material: 'Чёрно-золотой композит',
+        weapons: 'Дальний перелёт без дозаправки',
+        jarvisComment: 'Костюм для дальних перелётов с повышенной энергоэффективностью.',
+        fridayComment: 'Летит далеко и быстро, Босс. Хороший вариант для разведки.'
+      },
+      {
+        id: 'mark25', code: 'MARK XXV', name: 'Striker (Thumper)', category: 'legion', icon: 'hulkbuster',
+        reactor: 'Промышленный RT', material: 'Термоустойчивая броня',
+        weapons: 'Пневматические отбойные молоты на руках',
+        jarvisComment: 'Тяжёлый строительный костюм, сэр. Выдерживает экстремальные температуры.',
+        fridayComment: 'Молоты на руках — чистый кайф! Бетон и броня разлетаются в пыль.'
+      },
+      {
+        id: 'mark33', code: 'MARK XXXIII', name: 'Silver Centurion', category: 'legion', icon: 'classic',
+        reactor: 'Сверхзащищённый RT', material: 'Серебристо-красный сплав',
+        weapons: 'Выдвижные силовые клинки, энергополе',
+        jarvisComment: 'Промежуточный усиленный костюм с выдвижными лезвиями на предплечьях.',
+        fridayComment: 'Стильный и опасный, Босс. Клинки режут даже экстремис!'
+      },
+      {
+        id: 'mark35', code: 'MARK XXXV', name: 'Red Snapper', category: 'legion', icon: 'hulkbuster',
+        reactor: 'Спасательный RT', material: 'Усиленный радиационно-стойкий корпус',
+        weapons: 'Телескопические манипуляторы-клешни',
+        jarvisComment: 'Спасательный костюм для работы в зонах катастроф, сэр.',
+        fridayComment: 'Клешни на 100 тонн, Босс. Отлично для тяжёлых спасательных операций.'
+      },
+      {
+        id: 'mark38', code: 'MARK XXXVIII', name: 'Igor', category: 'legion', icon: 'hulkbuster',
+        reactor: 'Тяжёлый грузовой RT', material: 'Сверхпрочный синий каркас',
+        weapons: 'Сверхчеловеческая грузоподъёмность',
+        jarvisComment: 'Грузоподъёмный экзоскелет для стабилизации тяжёлых конструкций.',
+        fridayComment: 'Босс, этот парень удержит целый мост!'
+      },
+      {
+        id: 'mark39', code: 'MARK XXXIX', name: 'Starboost (Gemini)', category: 'legion', icon: 'nano',
+        reactor: 'Суборбитальный RT', material: 'Бело-чёрная термозащита',
+        weapons: 'Ускорители выхода в космос, запас кислорода',
+        jarvisComment: 'Суборбитальный костюм для полётов в верхних слоях атмосферы и космосе.',
+        fridayComment: 'Погнали на орбиту, Босс! Герметизация 100%.'
+      },
+      {
+        id: 'mark40', code: 'MARK XL', name: 'Shotgun', category: 'legion', icon: 'classic',
+        reactor: 'Высокоскоростной RT', material: 'Аэродинамический титан',
+        weapons: 'Сверхзвуковой полёт (свыше 5 Махов)',
+        jarvisComment: 'Самый быстрый костюм в Железном легионе, сэр.',
+        fridayComment: 'Скорость 5 Махов! Враг даже моргнуть не успеет.'
+      },
+      {
+        id: 'mark41', code: 'MARK XLI', name: 'Bones', category: 'legion', icon: 'classic',
+        reactor: 'Лёгкий скелетный RT', material: 'Открытый каркас из чёрного титана',
+        weapons: 'Разделение на независимые летящие модули',
+        jarvisComment: 'Экспериментальный облегчённый каркас, предшественник Mark XLII.',
+        fridayComment: 'Ловкий и быстрый, Босс! Разбирается в полёте для уклонения.'
+      },
+
+      // --- ХАЛКБАСТЕР / ОСОБЫЕ ---
+      {
+        id: 'mark44', code: 'MARK XLIV', name: 'Халкбастер (Вероника)', category: 'special', icon: 'hulkbuster',
+        reactor: 'Батарея из 11 дуговых реакторов', material: 'Сверхтяжёлый модульный сплав',
+        weapons: 'Гидроудар, сменная рука-молот, орбитальный сброс',
+        jarvisComment: 'Спроектирован на крайний случай, сэр. Надеюсь, нам не придётся его сбрасывать с орбиты.',
+        fridayComment: 'Орбитальный контейнер «Вероника» готов! Размажем любого гиганта, Босс!'
+      },
+      {
+        id: 'mark48', code: 'MARK XLVIII', name: 'Халкбастер 2.0 (Ваканда)', category: 'special', icon: 'hulkbuster',
+        reactor: 'Усиленный каскадный RT', material: 'Композитная сверхтяжёлая броня',
+        weapons: 'Репульсорные пушки, усиленный таран',
+        jarvisComment: 'Модернизированная версия Халкбастера, отлично показавшая себя в обороне Ваканды.',
+        fridayComment: 'Тяжелее, злее и крепче первой версии, Босс! Настоящий танк.'
+      },
+
+      // --- КОСТЮМЫ ПИТЕРА ПАРКЕРА (ЧЕЛОВЕК-ПАУК) ---
+      {
+        id: 'spider_stark', code: 'SPIDER-MAN', name: 'Stark Suit (Карен)', category: 'spider', icon: 'spider',
+        reactor: 'Микро-ячейка Stark', material: 'Умная адаптивная ткань',
+        weapons: '576 комбинаций паутины, парашют, режим «мгновенного убийства»',
+        jarvisComment: 'Создан вами для мистера Паркера, сэр. ИИ Карен и парашют активированы. Весьма заботливо.',
+        fridayComment: 'Костюм пацана онлайн, Босс! 576 видов паутины и скрытый боевой протокол готовы.'
+      },
+      {
+        id: 'spider_iron', code: 'IRON SPIDER', name: 'Железный паук (Нано)', category: 'spider', icon: 'spider',
+        reactor: 'Нано-модуль Stark', material: 'Нанотехнологический сплав',
+        weapons: '4 механические лапы, кислородный модуль, парашют',
+        jarvisComment: 'Шедевр для полётов в космосе, сэр. Четыре механические лапы полностью синхронизированы.',
+        fridayComment: 'Нано-костюм Питера в сети, Босс! 4 боевые лапы развёрнуты — врагам не поздоровится.'
+      },
+      {
+        id: 'spider_upgraded', code: 'UPGRADED SUIT', name: 'Красно-чёрный (Джет Старка)', category: 'spider', icon: 'spider',
+        reactor: 'Компактный энергоблок', material: 'Синтетический полимер с фабрикатора',
+        weapons: 'Паутиномёты, паутинные крылья, электро-заряд',
+        jarvisComment: 'Питер собрал этот костюм сам в вашем джете, сэр. Он действительно многое у вас перенял.',
+        fridayComment: 'Красно-чёрный костюм готов, Босс! Парень быстро учится работать с вашим фабрикатором.'
+      }
+    ];
+
+    /* ============================================================
+       ПРОФИЛИ ИИ
+       ============================================================ */
+    const PROFILES = {
+      jarvis: {
+        name: 'J.A.R.V.I.S.',
+        headerSub: 'ЛАБОРАТОРИЯ МАЛИБУ // ОНЛАЙН',
+        switchLabel: 'К F.R.I.D.A.Y.',
+        switchIcon: '⚔️',
+        stageLeftTag: 'ПРОФИЛЬ: ДВОРЕЦКИЙ',
+        stageReadout: 'Нажмите на реактор для голосового обращения',
+        voiceRate: 0.98,
+        voicePitch: 0.92,
+        defaultAddress: 'сэр',
+        greeting: (addr) => `Добро пожаловать, ${addr}. Арсенал брони и лаборатория готовы к работе.`,
+        quickCommands: [
+          'Активируй Mark I',
+          'Активируй Mark LXXXV',
+          'Статус Железного Паука',
+          'Протокол вечеринки',
+          'Точное время',
+          'Посчитай 256 * 12'
+        ]
+      },
+      friday: {
+        name: 'F.R.I.D.A.Y.',
+        headerSub: 'БОЕВОЙ HUD // ПОВЫШЕННАЯ ГОТОВНОСТЬ',
+        switchLabel: 'К J.A.R.V.I.S.',
+        switchIcon: '◈',
+        stageLeftTag: 'РЕЖИМ: ТАКТИЧЕСКИЙ',
+        stageReadout: 'КООРД: 41.3111° N, 69.2797° E // РАДАР АКТИВЕН',
+        voiceRate: 1.18,
+        voicePitch: 1.08,
+        defaultAddress: 'Босс',
+        greeting: (addr) => `${addr}, боевой HUD онлайн. Выберите броню в арсенале для развёртывания!`,
+        quickCommands: [
+          'Активируй Халкбастер',
+          'Активируй Mark I',
+          'Статус Железного Паука',
+          'Скан угроз',
+          'Активируй Mark L',
+          'Полная защита'
+        ]
+      }
+    };
+
+    const state = {
+      mode: localStorage.getItem('stark_mode') || 'jarvis',
+      activeSuitId: localStorage.getItem('stark_suit') || 'mark3',
+      category: 'all',
+      voiceEnabled: true,
+      callsign: localStorage.getItem('stark_callsign') || '',
+      isListening: false,
+      partyActive: false
+    };
+
+    const el = {
+      rebootOverlay: document.getElementById('reboot-overlay'),
+      rebootTitle: document.getElementById('reboot-title'),
+      rebootSubtitle: document.getElementById('reboot-subtitle'),
+      rebootBar: document.getElementById('reboot-bar'),
+      headerTitle: document.getElementById('header-title'),
+      headerSub: document.getElementById('header-sub'),
+      modeSwitchBtn: document.getElementById('mode-switch-btn'),
+      switchIcon: document.getElementById('switch-icon'),
+      switchLabel: document.getElementById('switch-label'),
+      stageLeftTag: document.getElementById('stage-left-tag'),
+      stageReadout: document.getElementById('stage-readout'),
+      aiStage: document.getElementById('ai-stage'),
+      aiStatusText: document.getElementById('ai-status-text'),
+      lastReplyAuthor: document.getElementById('last-reply-author'),
+      lastReplyText: document.getElementById('last-reply-text'),
+      hudClock: document.getElementById('hud-clock'),
+      quickCommandsGrid: document.getElementById('quick-commands-grid'),
+      cmdForm: document.getElementById('cmd-form'),
+      cmdInput: document.getElementById('cmd-input'),
+      micBtn: document.getElementById('mic-btn'),
+      activeSuitIcon: document.getElementById('active-suit-icon'),
+      activeSuitBadge: document.getElementById('active-suit-badge'),
+      activeSuitReactor: document.getElementById('active-suit-reactor'),
+      activeSuitName: document.getElementById('active-suit-name'),
+      activeSuitWeapon: document.getElementById('active-suit-weapon'),
+      openArsenalBtn: document.getElementById('open-arsenal-btn'),
+      suitsGrid: document.getElementById('suits-grid'),
+      arsenalCount: document.getElementById('arsenal-count'),
+      terminalLog: document.getElementById('terminal-log'),
+      clearLogsBtn: document.getElementById('clear-logs-btn'),
+      callsignInput: document.getElementById('callsign-input'),
+      voiceToggleBtn: document.getElementById('voice-toggle-btn'),
+      settingsModeDesc: document.getElementById('settings-mode-desc'),
+      settingsSwitchBtn: document.getElementById('settings-switch-btn'),
+      settingsClearBtn: document.getElementById('settings-clear-btn')
+    };
+
+    function getAddress() {
+      return state.callsign.trim() || PROFILES[state.mode].defaultAddress;
+    }
+
+    function getActiveSuit() {
+      return SUITS_DB.find(s => s.id === state.activeSuitId) || SUITS_DB[0];
+    }
+
+    /* ============================================================
+       РЕНДЕР UI, АКТИВНОГО КОСТЮМА И АРСЕНАЛА
+       ============================================================ */
+    function renderActiveSuitWidget() {
+      const s = getActiveSuit();
+      el.activeSuitIcon.innerHTML = getSuitSvg(s.icon);
+      el.activeSuitBadge.textContent = s.code;
+      el.activeSuitReactor.textContent = `Реактор: ${s.reactor}`;
+      el.activeSuitName.textContent = s.name;
+      el.activeSuitWeapon.textContent = s.weapons;
+    }
+
+    function renderArsenalGrid() {
+      const list = state.category === 'all'
+        ? SUITS_DB
+        : SUITS_DB.filter(s => s.category === state.category);
+      el.arsenalCount.textContent = `Показано костюмов: ${list.length} из ${SUITS_DB.length}`;
+      el.suitsGrid.innerHTML = '';
+
+      list.forEach(suit => {
+        const isActive = suit.id === state.activeSuitId;
+        const card = document.createElement('div');
+        card.className = `suit-card p-3 flex flex-col gap-2 ${isActive ? 'active-suit' : ''}`;
+        card.innerHTML = `
+          <div class="flex items-start gap-2.5">
+            <div class="w-11 h-11 shrink-0 bg-black/45 border p-1 flex items-center justify-center" style="border-color: var(--border); border-radius: var(--panel-radius);">
+              ${getSuitSvg(suit.icon)}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-orbitron text-[10px] font-bold glow-text">${suit.code}</span>
+                ${isActive ? `<span class="text-[9px] font-mono-tech px-1.5 py-0.5 font-bold" style="background: var(--primary); color: #080404;">АКТИВЕН</span>` : ''}
+              </div>
+              <div class="text-xs font-bold leading-tight truncate mt-0.5">${suit.name}</div>
+            </div>
+          </div>
+          <div class="font-mono-tech text-[10px] space-y-1 opacity-90 flex-1">
+            <div><span style="color: var(--muted);">Реактор:</span> ${suit.reactor}</div>
+            <div><span style="color: var(--muted);">Материал:</span> ${suit.material}</div>
+            <div><span style="color: var(--muted);">Оружие:</span> ${suit.weapons}</div>
+          </div>
+          <button type="button" class="w-full py-1.5 text-[10px] font-orbitron font-bold transition ${isActive ? '' : 'cmd-chip'}"
+            style="${isActive ? 'background: var(--primary); color: #080404;' : ''}">
+            ${isActive ? 'АКТИВНО В СИСТЕМЕ' : 'АКТИВИРОВАТЬ'}
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => activateSuit(suit.id, true));
+        el.suitsGrid.appendChild(card);
+      });
+    }
+
+    function activateSuit(suitId, switchToHome = false) {
+      const suit = SUITS_DB.find(s => s.id === suitId);
+      if (!suit) return;
+      state.activeSuitId = suit.id;
+      localStorage.setItem('stark_suit', suit.id);
+
+      renderActiveSuitWidget();
+      renderArsenalGrid();
+
+      const comment = state.mode === 'jarvis' ? suit.jarvisComment : suit.fridayComment;
+      reply(`[${suit.code} — ${suit.name}] ${comment}`);
+
+      if (switchToHome) {
+        switchTab('tab-core');
+      }
+    }
+
+    function applyProfileUI() {
+      const p = PROFILES[state.mode];
+      document.body.classList.toggle('mode-friday', state.mode === 'friday');
+      el.headerTitle.textContent = p.name;
+      el.headerSub.textContent = p.headerSub;
+      el.switchIcon.textContent = p.switchIcon;
+      el.switchLabel.textContent = p.switchLabel;
+      el.stageLeftTag.textContent = p.stageLeftTag;
+      el.stageReadout.textContent = p.stageReadout;
+      el.lastReplyAuthor.textContent = p.name;
+      el.settingsModeDesc.textContent = state.mode === 'jarvis'
+        ? 'Текущее: J.A.R.V.I.S. (спокойный дворецкий)'
+        : 'Текущее: F.R.I.D.A.Y. (боевой HUD)';
+
+      el.quickCommandsGrid.innerHTML = '';
+      p.quickCommands.forEach(cmd => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cmd-chip px-2 py-2 text-[10px] sm:text-[11px] font-mono-tech text-center';
+        btn.textContent = cmd;
+        btn.addEventListener('click', () => handleCommand(cmd));
+        el.quickCommandsGrid.appendChild(btn);
+      });
+
+      renderActiveSuitWidget();
+      renderArsenalGrid();
+    }
+
+    function switchModeWithGlitch() {
+      const nextMode = state.mode === 'jarvis' ? 'friday' : 'jarvis';
+      el.rebootOverlay.classList.remove('to-friday', 'to-jarvis');
+      el.rebootOverlay.classList.add(nextMode === 'friday' ? 'to-friday' : 'to-jarvis', 'active');
+      el.rebootTitle.textContent = nextMode === 'friday'
+        ? 'ИНИЦИАЛИЗАЦИЯ ТАКТИЧЕСКОГО ПРОТОКОЛА...'
+        : 'ПЕРЕКЛЮЧЕНИЕ ЯДРА...';
+      el.rebootSubtitle.textContent = nextMode === 'friday'
+        ? 'ВЫГРУЗКА J.A.R.V.I.S. -> ЗАГРУЗКА F.R.I.D.A.Y. HUD'
+        : 'ДЕАКТИВАЦИЯ БОЕВОГО РЕЖИМА -> МАСТЕРСКАЯ МАЛИБУ';
+      el.rebootBar.style.width = '15%';
+
+      setTimeout(() => { el.rebootBar.style.width = '72%'; }, 180);
+      setTimeout(() => {
+        state.mode = nextMode;
+        localStorage.setItem('stark_mode', nextMode);
+        applyProfileUI();
+        el.rebootBar.style.width = '100%';
+      }, 420);
+
+      setTimeout(() => {
+        el.rebootOverlay.classList.remove('active');
+        el.rebootBar.style.width = '0%';
+        const s = getActiveSuit();
+        const greet = PROFILES[state.mode].greeting(getAddress());
+        const suitNote = state.mode === 'jarvis' ? s.jarvisComment : s.fridayComment;
+        reply(`${greet} Активна броня ${s.code}. ${suitNote}`);
+      }, 760);
+    }
+
+    /* ============================================================
+       ГОЛОС, ЛОГ И КОМАНДЫ
+       ============================================================ */
+    function speak(text) {
+      if (!state.voiceEnabled || !('speechSynthesis' in window)) {
+        setStageState('idle');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const p = PROFILES[state.mode];
+        utter.lang = 'ru-RU';
+        utter.rate = p.voiceRate;
+        utter.pitch = p.voicePitch;
+        const voices = window.speechSynthesis.getVoices();
+        const ruVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ru'));
+        if (ruVoice) utter.voice = ruVoice;
+        utter.onstart = () => setStageState('speaking');
+        utter.onend = () => setStageState('idle');
+        utter.onerror = () => setStageState('idle');
+        window.speechSynthesis.speak(utter);
+      } catch { setStageState('idle'); }
+    }
+
+    function setStageState(s) {
+      el.aiStage.classList.remove('listening', 'speaking');
+      if (s === 'listening') { el.aiStage.classList.add('listening'); el.aiStatusText.textContent = 'СЛУШАЮ...'; }
+      else if (s === 'speaking') { el.aiStage.classList.add('speaking'); el.aiStatusText.textContent = 'ПЕРЕДАЧА ГОЛОСА'; }
+      else { el.aiStatusText.textContent = 'ОЖИДАНИЕ'; }
+    }
+
+    function saveHistory(arr) {
+      localStorage.setItem('stark_history', JSON.stringify(arr.slice(-30)));
+    }
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem('stark_history') || '[]'); }
+      catch { return []; }
+    }
+
+    function renderLogRow(entry) {
+      const row = document.createElement('div');
+      const isUser = entry.sender === 'user';
+      row.className = 'p-2.5 border bg-black/35';
+      row.style.borderColor = isUser ? 'rgba(255,255,255,0.18)' : 'var(--border)';
+      row.innerHTML = `
+        <div class="flex justify-between text-[10px] opacity-70 mb-1">
+          <span style="color: ${isUser ? '#fff' : 'var(--primary)'}; font-weight: 700;">${entry.author}</span>
+          <span>${entry.time}</span>
+        </div>
+        <div>${entry.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+      `;
+      el.terminalLog.appendChild(row);
+      el.terminalLog.scrollTop = el.terminalLog.scrollHeight;
+    }
+
+    function logMessage(sender, text) {
+      const entry = {
+        sender,
+        author: sender === 'user' ? getAddress().toUpperCase() : PROFILES[state.mode].name,
+        text,
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      const hist = loadHistory();
+      hist.push(entry);
+      saveHistory(hist);
+      renderLogRow(entry);
+    }
+
+    function reply(text) {
+      el.lastReplyAuthor.textContent = PROFILES[state.mode].name;
+      el.lastReplyText.textContent = text;
+      logMessage('ai', text);
+      speak(text);
+    }
+
+    function handleCommand(raw) {
+      const text = raw.trim();
+      if (!text) return;
+      logMessage('user', text);
+      const lower = text.toLowerCase();
+      const addr = getAddress();
+
+      // Переключение ИИ
+      if (lower.includes('friday') || lower.includes('фрайд')) {
+        if (state.mode !== 'friday') return switchModeWithGlitch();
+      }
+      if (lower.includes('jarvis') || lower.includes('джарвис')) {
+        if (state.mode !== 'jarvis') return switchModeWithGlitch();
+      }
+
+      // Открытие приложений
+      const om = lower.match(/^(?:открой|открыть|запусти|запустить|включи|зайди в)\s+(.+)$/);
+      if (om) {
+        const app = findApp(om[1].replace(/^(приложение|в)\s+/, ''));
+        if (app) return openApp(app);
+        return reply(`Приложение «${om[1]}» не найдено, ${addr}. Добавьте его во вкладке «Приложения» по имени пакета.`);
+      }
+
+      // Команды активации костюмов
+      if (lower.includes('mark 1') || lower.includes('марк 1') || lower.includes('mark i') || lower.includes('пещер') || lower.includes('яме')) {
+        return activateSuit('mark1', false);
+      }
+      if (lower.includes('mark 2') || lower.includes('марк 2') || lower.includes('серебр')) {
+        return activateSuit('mark2', false);
+      }
+      if (lower.includes('mark 3') || lower.includes('марк 3')) { return activateSuit('mark3', false); }
+      if (lower.includes('mark 5') || lower.includes('чемодан')) { return activateSuit('mark5', false); }
+      if (lower.includes('mark 50') || lower.includes('марк 50') || lower.includes('mark l ') || lower.endsWith('mark l')) {
+        return activateSuit('mark50', false);
+      }
+      if (lower.includes('85') || lower.includes('финал') || lower.includes('нано')) {
+        return activateSuit('mark85', false);
+      }
+      if (lower.includes('халкбастер 2') || lower.includes('ваканд') || lower.includes('48')) {
+        return activateSuit('mark48', false);
+      }
+      if (lower.includes('халкбастер') || lower.includes('вероник') || lower.includes('44')) {
+        return activateSuit('mark44', false);
+      }
+      if (lower.includes('железный паук') || lower.includes('iron spider') || lower.includes('железного паука')) {
+        return activateSuit('spider_iron', false);
+      }
+      if (lower.includes('паук') || lower.includes('питер') || lower.includes('карен')) {
+        return activateSuit('spider_stark', false);
+      }
+
+      // Общие команды
+      if (lower.includes('вечеринк')) {
+        state.partyActive = !state.partyActive;
+        document.body.classList.toggle('party-mode', state.partyActive);
+        return reply(state.partyActive
+          ? `Протокол вечеринки активирован, ${addr}!`
+          : `Протокол вечеринки отключён, ${addr}.`);
+      }
+      if (lower.includes('врем')) {
+        return reply(`Сейчас ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}, ${addr}.`);
+      }
+      if (lower.includes('посчитай') || /^[0-9+\-*/().\s]+$/.test(lower)) {
+        const expr = text.replace(/посчитай/gi, '').replace(/[^\d+\-*/().]/g, '');
+        try {
+          const res = Function('"use strict";return (' + expr + ')')();
+          return reply(`Расчёт завершён, ${addr}: ${expr} = ${res}.`);
+        } catch {
+          return reply(`Не удалось разобрать выражение, ${addr}.`);
+        }
+      }
+      if (lower.includes('скан') || lower.includes('угроз')) {
+        return reply(`${addr}, периметр просканирован. Угроз не обнаружено, радар активен.`);
+      }
+      if (lower.includes('защит')) {
+        return reply(`${addr}, максимальная защита активирована для ${getActiveSuit().code}!`);
+      }
+
+      const s = getActiveSuit();
+      reply(`Команда «${text}» принята, ${addr}. Активный костюм: ${s.code} (${s.name}).`);
+    }
+
+
+    /* ============================================================
+       ДИАЛОГ ВЫБОРА (радио-кнопки, как в Android)
+       ============================================================ */
+    function openPicker({ icon, title, options, selected, onPick }) {
+      const ov = document.getElementById('pick-overlay'), list = document.getElementById('pick-list');
+      const ok = document.getElementById('pick-ok');
+      let cur = selected || null;
+      document.getElementById('pick-icon').textContent = icon || '🛡';
+      document.getElementById('pick-title').textContent = title;
+      const draw = () => {
+        list.innerHTML = '';
+        options.forEach(o => {
+          const r = document.createElement('div');
+          r.className = 'pick-row' + (o.id === cur ? ' sel' : '');
+          r.innerHTML = `<div class="ic">${o.icon || '📱'}</div><div class="tx">${o.label}${o.note ? `<small>${o.note}</small>` : ''}</div><div class="rd"></div>`;
+          r.onclick = () => { cur = o.id; ok.disabled = false; draw(); };
+          list.appendChild(r);
+        });
+      };
+      draw(); ok.disabled = !cur;
+      ov.classList.add('open');
+      const close = () => ov.classList.remove('open');
+      document.getElementById('pick-cancel').onclick = close;
+      ov.onclick = (e) => { if (e.target === ov) close(); };
+      ok.onclick = () => { close(); onPick(cur); };
+    }
+
+    /* ============================================================
+       ПРИЛОЖЕНИЯ: запуск по имени пакета (Android + Chrome)
+       ============================================================ */
+    const APPS = [
+      { id:'tg', name:'Telegram', e:'✈️', al:['телеграм','телега','tg'], v:[
+        {id:'org.telegram.messenger', label:'Telegram', icon:'✈️'},
+        {id:'org.telegram.messenger.web', label:'Telegram (web)', icon:'✈️'},
+        {id:'org.thunderdog.challegram', label:'Telegram X', icon:'💬'}]},
+      { id:'wa', name:'WhatsApp', e:'🟢', al:['вацап','ватсап','whatsapp'], v:[
+        {id:'com.whatsapp', label:'WhatsApp', icon:'🟢'}, {id:'com.whatsapp.w4b', label:'WhatsApp Business', icon:'💼'}]},
+      { id:'yt', name:'YouTube', e:'▶️', al:['ютуб','youtube','юtube'], v:[{id:'com.google.android.youtube'}]},
+      { id:'ch', name:'Chrome', e:'🌐', al:['хром','браузер','chrome','интернет'], v:[
+        {id:'com.android.chrome', label:'Chrome', icon:'🌐'},
+        {id:'org.mozilla.firefox', label:'Firefox', icon:'🦊'},
+        {id:'com.yandex.browser', label:'Яндекс Браузер', icon:'🅨'}]},
+      { id:'cam', name:'Камера', e:'📷', al:['камера','фото','camera'], v:[
+        {id:'com.android.camera', label:'Камера (Xiaomi)', icon:'📷'},
+        {id:'com.google.android.GoogleCamera', label:'Google Camera', icon:'📸'}]},
+      { id:'gal', name:'Галерея', e:'🖼', al:['галерея','фотки','gallery'], v:[
+        {id:'com.miui.gallery', label:'Галерея (Xiaomi)', icon:'🖼'}, {id:'com.google.android.apps.photos', label:'Google Фото', icon:'🌄'}]},
+      { id:'ph', name:'Телефон', e:'📞', al:['телефон','звонки','позвонить','phone'], v:[
+        {id:'com.google.android.dialer', label:'Телефон (Google)', icon:'📞'}, {id:'com.android.contacts', label:'Телефон (система)', icon:'☎️'}]},
+      { id:'sms', name:'Сообщения', e:'💬', al:['смс','сообщения','sms'], v:[
+        {id:'com.google.android.apps.messaging', label:'Сообщения (Google)', icon:'💬'}, {id:'com.android.mms', label:'Сообщения (система)', icon:'✉️'}]},
+      { id:'set', name:'Настройки', e:'⚙️', al:['настройки','settings'], v:[{id:'com.android.settings'}]},
+      { id:'map', name:'Карты', e:'🗺', al:['карты','карта','навигатор','maps'], v:[
+        {id:'com.google.android.apps.maps', label:'Google Карты', icon:'🗺'}, {id:'ru.yandex.yandexmaps', label:'Яндекс Карты', icon:'📍'}]},
+      { id:'gm', name:'Gmail', e:'📧', al:['почта','gmail','гмейл'], v:[{id:'com.google.android.gm'}]},
+      { id:'ig', name:'Instagram', e:'📸', al:['инста','инстаграм','instagram'], v:[{id:'com.instagram.android'}]},
+      { id:'tt', name:'TikTok', e:'🎵', al:['тикток','tiktok'], v:[{id:'com.zhiliaoapp.musically'}, {id:'com.ss.android.ugc.trill', label:'TikTok (Lite)', icon:'🎵'}]},
+      { id:'sp', name:'Spotify', e:'🎧', al:['спотифай','музыка','spotify'], v:[{id:'com.spotify.music'}]},
+      { id:'cl', name:'Калькулятор', e:'🧮', al:['калькулятор'], v:[{id:'com.miui.calculator', label:'Калькулятор (Xiaomi)', icon:'🧮'}, {id:'com.google.android.calculator', label:'Калькулятор (Google)', icon:'➗'}]},
+      { id:'pl', name:'Play Маркет', e:'🛍', al:['плей маркет','маркет','play'], v:[{id:'com.android.vending'}]},
+      { id:'vk', name:'VK', e:'🔵', al:['вк','вконтакте','vk'], v:[{id:'com.vkontakte.android'}]},
+      { id:'ya', name:'Яндекс', e:'🅨', al:['яндекс'], v:[{id:'ru.yandex.searchplugin'}]}
+    ];
+    const loadCustom = () => { try { return JSON.parse(localStorage.getItem('stark_custom_apps') || '[]'); } catch { return []; } };
+    let REAL = null;
+    const allApps = () => REAL || APPS.concat(loadCustom());
+    const getDefVar = (id) => { try { return JSON.parse(localStorage.getItem('stark_app_defaults') || '{}')[id]; } catch { return null; } };
+    const setDefVar = (id, pkg) => {
+      let d = {}; try { d = JSON.parse(localStorage.getItem('stark_app_defaults') || '{}'); } catch {}
+      if (pkg) d[id] = pkg; else delete d[id];
+      localStorage.setItem('stark_app_defaults', JSON.stringify(d));
+    };
+
+    const SCHEMES = {
+      'org.telegram.messenger':['tg','resolve'], 'org.telegram.messenger.web':['tg','resolve'], 'org.thunderdog.challegram':['tg','resolve'],
+      'com.whatsapp':['whatsapp','send'], 'com.whatsapp.w4b':['whatsapp','send'],
+      'com.google.android.youtube':['vnd.youtube',''], 'com.instagram.android':['instagram','app'],
+      'com.spotify.music':['spotify',''], 'com.vkontakte.android':['vk',''], 'com.google.android.gm':['googlegmail',''],
+      'ru.yandex.yandexmaps':['yandexmaps',''], 'com.google.android.apps.maps':['geo','0,0'],
+      'com.android.chrome':['https','www.google.com'], 'org.mozilla.firefox':['https','www.google.com'], 'com.yandex.browser':['https','ya.ru'],
+      'com.zhiliaoapp.musically':['snssdk1233',''], 'ru.yandex.searchplugin':['https','ya.ru']
+    };
+    function launchPackage(pkg) {
+      // Нативный мост из APK: window.StarkBridge.launch(pkg) -> boolean
+      if (window.StarkBridge && typeof StarkBridge.launch === 'function') {
+        let ok = false;
+        try { ok = StarkBridge.launch(pkg) !== false; } catch (e) {}
+        if (!ok) reply(`Не удалось открыть ${pkg}, ${getAddress()}. Приложение не установлено?`);
+        return;
+      }
+      let opened = false;
+      const mark = () => { opened = true; };
+      document.addEventListener('visibilitychange', mark, { once: true });
+      window.addEventListener('pagehide', mark, { once: true });
+      window.addEventListener('blur', mark, { once: true });
+      const sc = SCHEMES[pkg];
+      const url = sc
+        ? `intent://${sc[1]}#Intent;scheme=${sc[0]};package=${pkg};end`
+        : `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};end`;
+      window.location.href = url;
+      setTimeout(() => {
+        if (!opened) reply(`Не удалось открыть ${pkg}, ${getAddress()}. Приложение не установлено или браузер блокирует запуск. Для системных приложений нужен запуск через лаунчер/APK.`);
+      }, 1800);
+    }
+    function openApp(app, forcePick) {
+      const addr = getAddress();
+      const vs = app.v.map(v => ({ id: v.id, label: v.label || app.name, icon: v.icon || app.e, note: v.id }));
+      const def = getDefVar(app.id);
+      if (vs.length > 1 && (forcePick || !def)) {
+        return openPicker({
+          icon: app.e, title: `Открыть «${app.name}» через:`,
+          options: vs, selected: def,
+          onPick: (pkg) => { setDefVar(app.id, pkg); launchPackage(pkg); }
+        });
+      }
+      const pkg = def || vs[0].id;
+      launchPackage(pkg);
+    }
+    function findApp(q) {
+      q = q.toLowerCase().trim(); if (!q) return null;
+      return allApps().find(a => a.name.toLowerCase() === q || (a.al || []).includes(q))
+          || allApps().find(a => a.name.toLowerCase().includes(q) || (a.al || []).some(x => q.includes(x) || x.includes(q)));
+    }
+    function renderApps() {
+      const q = document.getElementById('app-search').value.toLowerCase().trim();
+      const g = document.getElementById('apps-grid'); g.innerHTML = '';
+      allApps().filter(a => !q || a.name.toLowerCase().includes(q) || (a.al || []).some(x => x.includes(q))).forEach(a => {
+        const b = document.createElement('button');
+        b.className = 'app-tile'; b.innerHTML = `<span class="e">${a.e}</span><span>${a.name}</span>`;
+        let t, long = false;
+        const start = () => { long = false; t = setTimeout(() => {
+          long = true;
+          if (a.custom) { if (confirm(`Удалить «${a.name}»?`)) { localStorage.setItem('stark_custom_apps', JSON.stringify(loadCustom().filter(x => x.id !== a.id))); renderApps(); } }
+          else if (a.v.length > 1) openApp(a, true);
+        }, 600); };
+        b.addEventListener('touchstart', start, { passive: true }); b.addEventListener('mousedown', start);
+        ['touchend','mouseup','mouseleave','touchmove'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t)));
+        b.addEventListener('click', (e) => { if (long) { e.preventDefault(); return; } openApp(a); });
+        g.appendChild(b);
+      });
+    }
+    document.getElementById('app-search').addEventListener('input', renderApps);
+    document.getElementById('new-app-add').addEventListener('click', () => {
+      const n = document.getElementById('new-app-name').value.trim(), p = document.getElementById('new-app-pkg').value.trim();
+      if (!n || !p) return reply('Укажите название и имя пакета приложения.');
+      const c = loadCustom(); c.push({ id: 'c_' + Date.now(), name: n, e: '📱', al: [n.toLowerCase()], custom: true, v: [{ id: p }] });
+      localStorage.setItem('stark_custom_apps', JSON.stringify(c));
+      document.getElementById('new-app-name').value = ''; document.getElementById('new-app-pkg').value = '';
+      renderApps();
+    });
+
+    /* Выбор ядра ИИ через диалог */
+    el.settingsSwitchBtn.addEventListener('click', () => openPicker({
+      icon: '◎', title: 'Выбрать ядро ИИ?', selected: state.mode,
+      options: [
+        { id: 'jarvis', label: 'J.A.R.V.I.S.', note: 'Дворецкий, лаборатория Малибу', icon: '🔵' },
+        { id: 'friday', label: 'F.R.I.D.A.Y.', note: 'Тактический боевой HUD', icon: '🔴' }],
+      onPick: (m) => { if (m !== state.mode) switchModeWithGlitch(); }
+    }));
+    window.addEventListener('load', renderApps);
+
+    /* Реальный список приложений телефона: window.StarkBridge.getApps() -> '[{"name":"..","pkg":".."}]' */
+    function initBridgeApps() {
+      if (!(window.StarkBridge && typeof StarkBridge.getApps === 'function')) return;
+      try {
+        const inst = JSON.parse(StarkBridge.getApps());
+        const have = new Set(inst.map(a => a.pkg)), used = new Set(), out = [];
+        APPS.forEach(a => {
+          const v = a.v.filter(x => have.has(x.id));
+          if (v.length) { v.forEach(x => used.add(x.id)); out.push(Object.assign({}, a, { v })); }
+        });
+        inst.filter(a => !used.has(a.pkg)).sort((x, y) => x.name.localeCompare(y.name, 'ru'))
+          .forEach(a => out.push({ id: 'p_' + a.pkg, name: a.name, e: '📱', al: [a.name.toLowerCase()], v: [{ id: a.pkg }] }));
+        REAL = out; renderApps();
+      } catch (e) {}
+    }
+    window.addEventListener('load', initBridgeApps);
+
+    // Распознавание речи
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null;
+    if (SpeechRec) {
+      rec = new SpeechRec();
+      rec.lang = 'ru-RU';
+      rec.onstart = () => { state.isListening = true; el.micBtn.classList.add('mic-recording'); setStageState('listening'); };
+      rec.onresult = (e) => { handleCommand(e.results[0][0].transcript); };
+      rec.onerror = () => { state.isListening = false; el.micBtn.classList.remove('mic-recording'); setStageState('idle'); };
+      rec.onend = () => { state.isListening = false; el.micBtn.classList.remove('mic-recording'); if (el.aiStatusText.textContent === 'СЛУШАЮ...') setStageState('idle'); };
+    }
+
+    function toggleMic() {
+      if (!rec) return reply('Голосовой ввод не поддерживается в этом браузере. Используйте текстовое поле.');
+      if (state.isListening) rec.stop();
+      else try { rec.start(); } catch { rec.stop(); }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.toggle('active', v.id === tabId));
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    el.openArsenalBtn.addEventListener('click', () => switchTab('tab-arsenal'));
+
+    document.querySelectorAll('#category-filters button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#category-filters button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.category = btn.dataset.cat;
+        renderArsenalGrid();
+      });
+    });
+
+    el.modeSwitchBtn.addEventListener('click', switchModeWithGlitch);
+    el.micBtn.addEventListener('click', toggleMic);
+    el.aiStage.addEventListener('click', toggleMic);
+
+    el.cmdForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleCommand(el.cmdInput.value);
+      el.cmdInput.value = '';
+    });
+
+    el.voiceToggleBtn.addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      el.voiceToggleBtn.textContent = state.voiceEnabled ? 'ВКЛ' : 'ВЫКЛ';
+      if (!state.voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    el.callsignInput.value = state.callsign;
+    el.callsignInput.addEventListener('input', () => {
+      state.callsign = el.callsignInput.value;
+      localStorage.setItem('stark_callsign', state.callsign);
+    });
+
+    const clearLogs = () => {
+      localStorage.removeItem('stark_history');
+      el.terminalLog.innerHTML = '';
+      logMessage('ai', 'История команд очищена.');
+    };
+    el.clearLogsBtn.addEventListener('click', clearLogs);
+    el.settingsClearBtn.addEventListener('click', clearLogs);
+
+    window.addEventListener('load', () => {
+      applyProfileUI();
+      el.hudClock.textContent = new Date().toLocaleTimeString('ru-RU');
+      setInterval(() => { el.hudClock.textContent = new Date().toLocaleTimeString('ru-RU'); }, 1000);
+
+      const saved = loadHistory();
+      if (saved.length > 0) {
+        saved.forEach(renderLogRow);
+        el.lastReplyText.textContent = saved[saved.length - 1].text;
+      } else {
+        const s = getActiveSuit();
+        const greet = PROFILES[state.mode].greeting(getAddress());
+        el.lastReplyText.textContent = greet;
+        logMessage('ai', `${greet} Активен костюм ${s.code} (${s.name}).`);
+      }
+    });
+  </script>
+</body>
+</html>
